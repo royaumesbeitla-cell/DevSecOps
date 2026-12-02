@@ -1,0 +1,129 @@
+name: CI/CD - inventory
+
+# Trigger the workflow on push or pull request to main
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+# The pipeline can only read the code (least privilege)
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: inventory:latest
+      DOCKER_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/inventory:latest
+    steps:
+      # Each action is pinned to a commit SHA (the comment shows the version):
+      # a tag like @v4 can be moved to other code, a SHA can never change.
+
+      # Checkout the code
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0   # full history, needed by Gitleaks and Sonar
+
+      # Install Java
+      - name: Set up JDK 21
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # 1. Gitleaks: look for passwords, tokens and keys in the code and the Git history
+      - name: Run Gitleaks scan
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. Hadolint (extra tool): check the dockerfile against best practices
+      - name: Run Hadolint (dockerfile lint)
+        uses: hadolint/hadolint-action@54c9adbab1582c2ef04b2016b760714a4bfde3cf # v3.1.0
+        with:
+          dockerfile: dockerfile
+          failure-threshold: warning
+
+      # 3. Build Maven: compile the Java code and create target/inventory.jar
+      - name: Build Java project with Maven
+        run: mvn -B clean package
+
+      # 4. SonarCloud: analyse the code quality and security (SAST)
+      - name: SonarCloud scan
+        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.sources=src
+            -Dsonar.java.binaries=target/classes
+
+      # 5. Build Docker image
+      - name: Build Docker image
+        run: docker build -t $IMAGE -f dockerfile .
+
+      # 6. Trivy: scan the image for known vulnerabilities (CVEs)
+      #    The pipeline STOPS if a CRITICAL or HIGH CVE has a fix available
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: 'table'
+          output: 'trivy-report.txt'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # 7. Test Docker image: start the container and check that the app answers
+      - name: Test Docker image locally
+        run: |
+          docker run -d --name inventory-test -p 8080:8080 $IMAGE
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8080/actuator/health && break
+            sleep 2
+          done
+          curl -f -X POST http://localhost:8080/api/products \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"Keyboard","price":25.5,"quantity":10}'
+
+      # 8. OWASP ZAP (extra tool): attack the running app like a hacker would (DAST)
+      - name: Run OWASP ZAP scan
+        uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
+        with:
+          target: 'http://localhost:8080'
+          rules_file_name: '.zap/rules.tsv'
+          allow_issue_writing: false
+          fail_action: true
+
+      # Stop the test container (always, even if a step failed)
+      - name: Stop test container
+        if: always()
+        run: docker rm -f inventory-test || true
+
+      # Upload the Trivy report (ZAP uploads its own report "zap_scan")
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+
+      # 9. Push the image to Docker Hub (only on push to main, never from a pull request)
+      - name: Login to Docker Hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        if: github.event_name == 'push'
+        run: |
+          docker tag $IMAGE $DOCKER_IMAGE_NAME
+          docker push $DOCKER_IMAGE_NAME

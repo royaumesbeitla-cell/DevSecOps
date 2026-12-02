@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Devsecops-Project (Hazem Nsibi) - Report</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  :root {
+    --ink: #1c2230; --muted: #5d6677; --line: #dfe3ea; --soft: #f4f6f9;
+    --accent: #0d7a60; --accent-soft: #e3f4ef; --blue: #2457c5; --blue-soft: #e8eefb;
+    --warn: #a86400; --warn-soft: #fdf1de; --bad: #c0392b; --bad-soft: #fbe7e5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff;
+         font: 10.5pt/1.5 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 19pt; margin: 0 0 6px; color: var(--accent); break-before: page; }
+  h2 { font-size: 13pt; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--line); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--soft);
+         padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.5pt; line-height: 1.4;
+        background: #f6f8fa; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+        border-radius: 4px; padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 9.4pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  .lead { font-size: 11pt; color: var(--muted); margin-bottom: 10px; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+  .box.info { background: var(--blue-soft); border-color: #c9d7f5; }
+  .box.ok { background: var(--accent-soft); border-color: #b5e0d3; }
+  .box.warn { background: var(--warn-soft); border-color: #f1d3a3; }
+  .box b.t { display: block; margin-bottom: 2px; }
+  .tool { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0; break-inside: avoid; }
+  .tool h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; padding: 1px 7px; border-radius: 10px;
+         background: var(--blue-soft); color: var(--blue); margin-left: 6px; vertical-align: middle; }
+  .tag.extra { background: var(--warn-soft); color: var(--warn); }
+  .kv { display: grid; grid-template-columns: 105px 1fr; gap: 2px 10px; font-size: 9.6pt; margin: 4px 0; }
+  .kv b { color: var(--muted); font-weight: 600; }
+  figure { margin: 10px 0; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 110mm; border: 1px solid var(--line); border-radius: 6px; }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 4px; }
+  .placeholder { border: 2px dashed #b9c3d3; border-radius: 8px; padding: 24px 12px; color: var(--muted);
+                 background: var(--soft); text-align: center; font-size: 9.5pt; margin: 10px 0; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; break-inside: avoid; }
+  .flow div { border: 1px solid var(--line); border-radius: 6px; padding: 6px; font-size: 8.6pt; text-align: center; background: var(--soft); }
+  .flow div b { display: block; font-size: 9.4pt; color: var(--ink); }
+  .flow div.x { background: var(--warn-soft); border-color: #f1d3a3; }
+  .flow div.g { background: var(--accent-soft); border-color: #b5e0d3; }
+  .step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 12px 0; break-inside: avoid; }
+  .step .n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+             font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .step h3 { margin-top: 2px; }
+
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .band { background: linear-gradient(135deg, #0b5c49, #13a07d); color: #fff; border-radius: 12px; padding: 34px 32px; }
+  .band .kicker { letter-spacing: 2px; text-transform: uppercase; font-size: 9pt; opacity: .85; }
+  .band h1 { color: #fff; font-size: 28pt; margin: 8px 0 6px; break-before: auto; }
+  .band p { font-size: 12pt; opacity: .95; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .chips span { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); padding: 3px 10px; border-radius: 14px; font-size: 9pt; }
+  .meta td { border: 0; padding: 3px 10px 3px 0; font-size: 10.5pt; }
+  .meta td:first-child { color: var(--muted); width: 140px; }
+  .toc ol { columns: 2; column-gap: 28px; }
+  .toc li { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="band">
+    <div class="kicker">DevSecOps · CI/CD project</div>
+    <h1>Devsecops-Project<br>(Hazem Nsibi)</h1>
+    <p>A product inventory web app, built, scanned, tested, shipped and monitored by one secure CI/CD pipeline.</p>
+    <div class="chips">
+      <span>GitHub Actions</span><span>Gitleaks</span><span>Hadolint</span><span>Maven</span>
+      <span>SonarCloud</span><span>Docker</span><span>Trivy</span><span>OWASP ZAP</span>
+      <span>Docker Hub</span><span>Prometheus</span><span>Grafana</span>
+    </div>
+  </div>
+
+  <div>
+    <table class="meta">
+      <tr><td>Student</td><td>Hazem Nsibi</td></tr>
+      <tr><td>Application</td><td>Product Inventory (Java 21, Spring Boot)</td></tr>
+      <tr><td>Pipeline</td><td><code>.github/workflows/ci.yml</code>, one job, 9 stages</td></tr>
+      <tr><td>Extra tools</td><td>Hadolint (dockerfile lint) and OWASP ZAP (dynamic security test)</td></tr>
+      <tr><td>Repository</td><td>github.com/<i>your-username</i>/Devsecops-Project-Hazem-Nsibi</td></tr>
+    </table>
+
+    <div class="toc">
+      <h2>Contents</h2>
+      <ol>
+        <li>Project overview</li>
+        <li>The application</li>
+        <li>The Docker image</li>
+        <li>The CI/CD pipeline</li>
+        <li>Every tool explained</li>
+        <li>Monitoring: Prometheus and Grafana</li>
+        <li>Run the project on your PC</li>
+        <li>Put the project on GitHub (step by step)</li>
+        <li>Check the results</li>
+        <li>Troubleshooting</li>
+        <li>Local test results</li>
+        <li>Glossary</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 1. OVERVIEW ============================ -->
+<h1>1. Project overview</h1>
+<p class="lead">The goal of DevSecOps is to put security inside every step of software delivery, automatically, instead of checking it once at the end.</p>
+
+<p>This project takes the structure of the practical work (TP <code>tpdevsecops1</code>) and applies it to a real application:</p>
+<ul>
+  <li>A <b>product inventory</b> web application (add products, change the stock, see the total value).</li>
+  <li>A <b>CI/CD pipeline</b> in a single file, <code>.github/workflows/ci.yml</code>. Each time code is pushed to GitHub, it checks for secrets, lints the dockerfile, builds the app, analyses the code, builds a Docker image, scans it, starts it, attacks it, and publishes it to Docker Hub.</li>
+  <li><b>Monitoring</b> with Prometheus (collects the app's metrics) and Grafana (shows them as graphs).</li>
+</ul>
+
+<h2>Tools: from the TP and the 2 extra tools</h2>
+<table>
+  <tr><th>Tool</th><th>What it does</th><th>Origin</th></tr>
+  <tr><td>GitHub Actions</td><td>Runs the pipeline on GitHub's servers</td><td>TP</td></tr>
+  <tr><td>Gitleaks</td><td>Finds passwords and tokens committed by mistake</td><td>TP</td></tr>
+  <tr><td>Maven</td><td>Compiles the Java code and creates the <code>.jar</code></td><td>TP</td></tr>
+  <tr><td>SonarCloud</td><td>Analyses the source code for bugs and security problems (SAST)</td><td>TP</td></tr>
+  <tr><td>Docker / Docker Hub</td><td>Packages the app in an image and publishes it</td><td>TP</td></tr>
+  <tr><td>Trivy</td><td>Finds known vulnerabilities (CVEs) in the image</td><td>TP</td></tr>
+  <tr><td>Prometheus + Grafana</td><td>Collect and display the metrics of the running app</td><td>TP</td></tr>
+  <tr><td><b>Hadolint</b></td><td>Checks the dockerfile against best practices</td><td><b>Extra tool 1</b></td></tr>
+  <tr><td><b>OWASP ZAP</b></td><td>Attacks the running app like a hacker would (DAST)</td><td><b>Extra tool 2</b></td></tr>
+</table>
+
+<h2>Project structure (same as the TP)</h2>
+<pre>Devsecops-Project(Hazem Nsibi)/
+├── .github/workflows/ci.yml        the whole pipeline (one job: build-and-deploy)
+├── .zap/rules.tsv                  OWASP ZAP settings (extra tool)
+├── dockerfile                      how the Docker image is built
+├── pom.xml                         Maven: Java version and libraries
+├── monitoring/
+│   ├── docker-compose.yml          starts Prometheus + Grafana
+│   └── prometheus.yml              tells Prometheus where the app's metrics are
+├── src/main/java/com/example/inventory/
+│   ├── InventoryApplication.java   starts the app
+│   ├── Product.java                a product (table in the database)
+│   ├── ProductRequest.java         what a user is allowed to send
+│   ├── ProductRepository.java      read / save products
+│   ├── ProductController.java      the REST API (/api/products)
+│   └── SecurityHeadersFilter.java  security headers on every response
+├── src/main/resources/
+│   ├── application.properties      app settings
+│   └── static/                     the web page (index.html, style.css, app.js)
+├── docs/                           this report
+├── README.md, .gitignore, .gitattributes</pre>
+
+<div class="box info"><b class="t">Same as the TP</b>
+Same file names (<code>ci.yml</code>, lowercase <code>dockerfile</code>, <code>monitoring/</code>), same single job <code>build-and-deploy</code>, same GitHub secrets, and the same way of monitoring: the app runs on port 8080 and Prometheus reads <code>host.docker.internal:8080</code>.</div>
+
+<!-- ============================ 2. APP ============================ -->
+<h1>2. The application</h1>
+<p class="lead">Product Inventory: a web page and a REST API to manage the products of a small shop.</p>
+
+<figure>
+  <img src="img/inventory-app.png" alt="Inventory web page">
+  <figcaption>Figure 1: The web page (http://localhost:8080). Products with a stock under 5 get a red LOW badge.</figcaption>
+</figure>
+
+<h2>What the user can do</h2>
+<ul>
+  <li>Add a product with a name, a price and a quantity.</li>
+  <li>Increase or decrease the stock with the <b>+</b> and <b>−</b> buttons.</li>
+  <li>Delete a product.</li>
+  <li>See 4 numbers at the top: number of products, items in stock, total value (price × quantity) and products with low stock.</li>
+</ul>
+
+<h2>The REST API</h2>
+<table>
+  <tr><th>Method</th><th>URL</th><th>What it does</th><th>Answer</th></tr>
+  <tr><td>GET</td><td><code>/api/products</code></td><td>List all products</td><td>200</td></tr>
+  <tr><td>POST</td><td><code>/api/products</code></td><td>Add a product</td><td>201, or 400 if the data is wrong</td></tr>
+  <tr><td>PUT</td><td><code>/api/products/{id}</code></td><td>Change a product</td><td>200, 400, or 404 if it does not exist</td></tr>
+  <tr><td>DELETE</td><td><code>/api/products/{id}</code></td><td>Delete a product</td><td>204, or 404</td></tr>
+</table>
+<p>Example of data sent to the API: <code>{"name": "Keyboard", "price": 25.5, "quantity": 10}</code></p>
+
+<h2>The files, one by one</h2>
+<table>
+  <tr><th style="width:30%">File</th><th>Role</th></tr>
+  <tr><td><code>InventoryApplication.java</code></td><td>The <code>main</code> method. It starts Spring Boot, which starts a web server on port 8080.</td></tr>
+  <tr><td><code>Product.java</code></td><td>A product: id, name, price, quantity. <code>@Entity</code> means each product is a row in the <code>PRODUCT</code> table.</td></tr>
+  <tr><td><code>ProductRequest.java</code></td><td>The data a user is allowed to send. It contains the validation rules: name not empty and max 100 characters, price ≥ 0, quantity ≥ 0.</td></tr>
+  <tr><td><code>ProductRepository.java</code></td><td>An interface only. Spring writes the code for <code>findAll</code>, <code>findById</code>, <code>save</code> and <code>deleteById</code>, so there is no SQL to write.</td></tr>
+  <tr><td><code>ProductController.java</code></td><td>The 4 API endpoints of the table above.</td></tr>
+  <tr><td><code>SecurityHeadersFilter.java</code></td><td>Adds security headers to every response (explained below).</td></tr>
+  <tr><td><code>application.properties</code></td><td>Settings: port 8080, H2 database, which monitoring pages are visible.</td></tr>
+  <tr><td><code>static/index.html, style.css, app.js</code></td><td>The web page. <code>app.js</code> calls the API with <code>fetch()</code> and draws the table.</td></tr>
+</table>
+
+<div class="box info"><b class="t">The database: H2 in memory</b>
+H2 is a small database that runs <i>inside</i> the app, so there is no extra database container to install. The products are kept as long as the app runs and are lost when it stops. That is fine for a demo, and it keeps the project simple.</div>
+
+<h2>Security built into the code</h2>
+<table>
+  <tr><th style="width:32%">Protection</th><th>How</th></tr>
+  <tr><td>Input validation</td><td><code>@NotBlank</code>, <code>@Size</code> and <code>@Min</code> in <code>ProductRequest</code> plus <code>@Valid</code> in the controller. Bad data is refused with error 400.</td></tr>
+  <tr><td>No mass assignment</td><td>The API receives a <code>ProductRequest</code>, never the <code>Product</code> entity, so a user cannot choose the id (SonarCloud rule <code>java:S4684</code>).</td></tr>
+  <tr><td>No SQL injection</td><td>Spring Data builds the queries with parameters; the code has no SQL strings.</td></tr>
+  <tr><td>No XSS</td><td><code>app.js</code> uses <code>textContent</code>, never <code>innerHTML</code>. A product named <code>&lt;img src=x onerror=alert(1)&gt;</code> is shown as text and not executed (tested).</td></tr>
+  <tr><td>Security headers</td><td><code>Content-Security-Policy</code> (only scripts from our own server), <code>X-Frame-Options: DENY</code> (no clickjacking), <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, <code>Cross-Origin-*</code> isolation, and <code>Cache-Control: no-store</code>. These are what OWASP ZAP checks.</td></tr>
+  <tr><td>Monitoring endpoints limited</td><td>Only <code>health</code>, <code>info</code> and <code>prometheus</code> are visible. The TP exposed <code>*</code>, which also shows environment variables and allows a memory dump. <code>/actuator/env</code> now answers 404.</td></tr>
+  <tr><td>No error details</td><td><code>server.error.include-stacktrace=never</code>: an attacker never sees Java error traces.</td></tr>
+</table>
+
+<!-- ============================ 3. DOCKER ============================ -->
+<h1>3. The Docker image</h1>
+<p class="lead">The <code>dockerfile</code> describes how to build an image: a package that contains the app and everything it needs to run, identical on every machine.</p>
+
+<pre># ---------- Stage 1: build the jar with Maven ----------
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+RUN mvn -B package
+
+# ---------- Stage 2: small image that only runs the jar ----------
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN apk upgrade --no-cache
+RUN addgroup -S -g 10001 app &amp;&amp; adduser -S -u 10001 -G app app
+COPY --from=build --chown=10001:10001 /app/target/inventory.jar app.jar
+USER 10001
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s \
+  CMD ["wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+ENTRYPOINT ["java", "-jar", "app.jar"]</pre>
+
+<table>
+  <tr><th style="width:32%">Line</th><th>Why</th></tr>
+  <tr><td>2 stages (<code>AS build</code>)</td><td><b>Multi-stage build</b>: Maven and the Java compiler are only used in stage 1. The final image contains only the Java runtime and the jar, so it is smaller and has fewer vulnerabilities.</td></tr>
+  <tr><td><code>COPY pom.xml</code> then <code>dependency:go-offline</code></td><td>Downloads the libraries in a separate layer. Docker reuses it if <code>pom.xml</code> did not change, so builds are faster.</td></tr>
+  <tr><td><code>eclipse-temurin:21-jre-alpine</code></td><td>Small Linux (Alpine) with only the Java Runtime (JRE).</td></tr>
+  <tr><td><code>apk upgrade --no-cache</code></td><td>Installs the latest security fixes of the Linux packages. Without it, Trivy can find CVEs in packages such as OpenSSL that are already fixed.</td></tr>
+  <tr><td><code>adduser</code> + <code>USER 10001</code></td><td>The app runs as a normal user, <b>not root</b>. If an attacker takes control of the app, they have no admin rights in the container. The TP's image ran as root (SonarCloud rule <code>docker:S6471</code>).</td></tr>
+  <tr><td><code>HEALTHCHECK</code></td><td>Docker asks the app every 30 s if it is healthy (<code>docker ps</code> shows <i>healthy</i>).</td></tr>
+  <tr><td><code>ENTRYPOINT</code> in JSON form</td><td>Java receives stop signals directly, so the app shuts down cleanly (Hadolint rule).</td></tr>
+</table>
+
+<!-- ============================ 4. PIPELINE ============================ -->
+<h1>4. The CI/CD pipeline</h1>
+<p class="lead">CI (Continuous Integration) = automatically build and check every change. CD (Continuous Delivery) = automatically publish the result. Everything is in one file and one job, so the whole workflow appears on one page in GitHub's <b>Actions</b> tab.</p>
+
+<div class="flow">
+  <div><b>Checkout</b>get the code + Java 21</div>
+  <div><b>1. Gitleaks</b>secrets</div>
+  <div class="x"><b>2. Hadolint</b>dockerfile lint</div>
+  <div><b>3. Maven</b>build the jar</div>
+  <div><b>4. SonarCloud</b>code analysis</div>
+  <div><b>5. Docker</b>build the image</div>
+  <div><b>6. Trivy</b>image CVEs</div>
+  <div><b>7. Test</b>start the container</div>
+  <div class="x"><b>8. OWASP ZAP</b>attack the app</div>
+  <div class="g"><b>9. Docker Hub</b>publish</div>
+</div>
+<p style="font-size:9pt;color:var(--muted)">Orange = extra tools. Green = delivery. If one step fails, the next steps do not run, so a dangerous image is never published.</p>
+
+<h2>The start of the file</h2>
+<pre>name: CI/CD - inventory
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: inventory:latest
+      DOCKER_IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/inventory:latest</pre>
+<ul>
+  <li><b>on</b>: the pipeline starts on each push to <code>main</code> and on each pull request to <code>main</code>.</li>
+  <li><b>permissions: contents: read</b>: least privilege. The pipeline can read the code but cannot change the repository.</li>
+  <li><b>runs-on: ubuntu-latest</b>: GitHub gives a fresh Linux machine for each run (with Docker already installed).</li>
+  <li><b>env</b>: 2 variables used by later steps: the local image name, and the Docker Hub name (<code>username/inventory:latest</code>).</li>
+  <li><b>${{ secrets.X }}</b>: reads a secret stored in GitHub settings. Secrets are never written in the code and are hidden (<code>***</code>) in the logs.</li>
+</ul>
+
+<div class="box info"><b class="t">Why each action is pinned to a long code (SHA)</b>
+<code>uses: actions/checkout@11d5960a…  # v4</code>. A tag like <code>@v4</code> can be moved by its owner, or by a hacker who steals the account, to point to malicious code. A commit SHA can never change, so the pipeline always runs exactly the code that was checked. The comment shows which version it is. This protects against <b>supply-chain attacks</b>.</div>
+
+<h2>The steps</h2>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:26%">Step</th><th>What happens</th><th style="width:17%">Fails if…</th></tr>
+  <tr><td>–</td><td>Checkout + Set up JDK 21</td><td>Downloads the code with its full history (<code>fetch-depth: 0</code>, needed by Gitleaks and SonarCloud) and installs Java 21. Maven downloads are cached between runs.</td><td>–</td></tr>
+  <tr><td>1</td><td>Run Gitleaks scan</td><td>Searches all commits for secrets.</td><td>a secret is found</td></tr>
+  <tr><td>2</td><td>Run Hadolint</td><td>Checks the <code>dockerfile</code>.</td><td>a warning or error</td></tr>
+  <tr><td>3</td><td>Build Java project with Maven</td><td><code>mvn -B clean package</code> compiles and creates <code>target/inventory.jar</code>.</td><td>the code does not compile</td></tr>
+  <tr><td>4</td><td>SonarCloud scan</td><td>Sends the code to SonarCloud for analysis. Results appear on sonarcloud.io.</td><td>bad token / keys</td></tr>
+  <tr><td>5</td><td>Build Docker image</td><td><code>docker build -t inventory:latest -f dockerfile .</code></td><td>the build fails</td></tr>
+  <tr><td>6</td><td>Scan Docker image with Trivy</td><td>Lists the CVEs of the image in <code>trivy-report.txt</code>.</td><td>a CRITICAL/HIGH CVE has a fix</td></tr>
+  <tr><td>7</td><td>Test Docker image locally</td><td>Starts the container, waits for <code>/actuator/health</code> to answer, then adds a product with the API.</td><td>the app does not start</td></tr>
+  <tr><td>8</td><td>Run OWASP ZAP scan</td><td>Scans the running app at <code>http://localhost:8080</code>.</td><td>a security warning</td></tr>
+  <tr><td>–</td><td>Stop test container, Upload Trivy report</td><td><code>if: always()</code>: these run even if a step failed, to clean up and keep the report.</td><td>–</td></tr>
+  <tr><td>9</td><td>Login to Docker Hub + Push</td><td>Publishes <code>username/inventory:latest</code>. Only on a <b>push</b> to main (<code>if: github.event_name == 'push'</code>), never from a pull request, because a pull request can come from a stranger and must not publish anything.</td><td>bad Docker Hub token</td></tr>
+</table>
+
+<div class="box ok"><b class="t">Improvements compared with the TP pipeline</b>
+<ul style="margin:2px 0">
+  <li>Gitleaks runs <b>first</b>, before anything is built. In the TP, it ran after the build.</li>
+  <li>The image is pushed <b>last</b>, only after every check passed. In the TP, it was pushed before SonarCloud ran.</li>
+  <li>Trivy now <b>stops</b> the pipeline (<code>exit-code: 1</code>). In the TP it only reported (<code>exit-code: 0</code>).</li>
+  <li>The test step really checks the app. In the TP, <code>|| echo</code> hid failures.</li>
+  <li>The image is built once instead of twice.</li>
+</ul></div>
+
+<!-- ============================ 5. TOOLS ============================ -->
+<h1>5. Every tool explained</h1>
+
+<div class="tool">
+  <h3>GitHub Actions</h3>
+  <div class="kv"><b>Type</b><span>CI/CD platform</span><b>File</b><span><code>.github/workflows/ci.yml</code></span></div>
+  <p>GitHub's automation service. It reads the YAML file and, on each push, runs the steps on a fresh Linux virtual machine. The <b>Actions</b> tab shows each run with a green ✓ or red ✗ per step, and the logs of each step.</p>
+</div>
+
+<div class="tool">
+  <h3>Gitleaks</h3>
+  <div class="kv"><b>Type</b><span>Secret scanning</span><b>Step</b><span>1</span></div>
+  <p>Searches the code <b>and the whole Git history</b> for passwords, API keys and tokens, using hundreds of patterns (AWS keys, GitHub tokens, private keys…). A secret removed in a later commit is still in the history, so anyone who clones the repo can find it. That is why it runs first and needs <code>fetch-depth: 0</code>.</p>
+  <p><b>If it fails:</b> revoke the leaked secret (create a new one), remove it from the code, and store it in GitHub secrets instead.</p>
+</div>
+
+<div class="tool">
+  <h3>Hadolint <span class="tag extra">Extra tool 1</span></h3>
+  <div class="kv"><b>Type</b><span>Dockerfile linter</span><b>Step</b><span>2</span><b>Why chosen</b><span>Simple: one step, no account, no secret, results in a few seconds</span></div>
+  <p>Reads the <code>dockerfile</code> and checks it against Docker best practices. It also checks the shell commands inside <code>RUN</code> lines with ShellCheck. Examples of rules:</p>
+  <ul>
+    <li><b>DL3002</b>: the last <code>USER</code> must not be root.</li>
+    <li><b>DL3007</b>: do not use the <code>latest</code> tag for base images.</li>
+    <li><b>DL3025</b>: use the JSON form for <code>CMD</code>/<code>ENTRYPOINT</code>.</li>
+    <li><b>DL3018</b>: pin package versions in <code>apk add</code>.</li>
+  </ul>
+  <p><code>failure-threshold: warning</code> means the step fails on warnings and errors, but not on simple style info. Result for this project: <b>0 problems</b>.</p>
+  <p><b>If it fails:</b> the log shows the line and the rule (e.g. <code>dockerfile:12 DL3002</code>). Look up the rule on the Hadolint wiki and fix the line.</p>
+</div>
+
+<div class="tool">
+  <h3>Maven</h3>
+  <div class="kv"><b>Type</b><span>Build tool</span><b>Step</b><span>3</span><b>File</b><span><code>pom.xml</code></span></div>
+  <p>Downloads the libraries listed in <code>pom.xml</code> (Spring Boot 4.1.3, H2, Micrometer…), compiles the code, and creates one runnable file: <code>target/inventory.jar</code>. <code>-B</code> (batch mode) gives clean logs in the pipeline.</p>
+</div>
+
+<div class="tool">
+  <h3>SonarCloud</h3>
+  <div class="kv"><b>Type</b><span>SAST: Static Application Security Testing</span><b>Step</b><span>4</span></div>
+  <p>Reads the source code <b>without running it</b> and finds <b>bugs</b>, <b>vulnerabilities</b> (e.g. SQL injection), <b>security hotspots</b> (code a human must review), <b>code smells</b> (hard-to-maintain code) and <b>duplications</b>. It gives grades A to E and a <b>Quality Gate</b> (passed or failed).</p>
+  <p>Parameters: <code>sonar.organization</code> and <code>sonar.projectKey</code> say where to send the results; <code>sonar.sources=src</code> says what to analyse; <code>sonar.java.binaries=target/classes</code> gives the compiled classes, which the Java analysis needs. That is why Maven runs first.</p>
+</div>
+
+<div class="tool">
+  <h3>Docker</h3>
+  <div class="kv"><b>Type</b><span>Containers</span><b>Steps</b><span>5, 7, 9</span></div>
+  <p>Builds an image from the <code>dockerfile</code> (chapter 3). A container started from it runs the same way on a laptop, in the pipeline or on a server. <b>Docker Hub</b> is the online registry where the image is published (step 9), so anyone can run it with <code>docker run username/inventory</code>.</p>
+</div>
+
+<div class="tool">
+  <h3>Trivy</h3>
+  <div class="kv"><b>Type</b><span>Vulnerability scanner (SCA + image scan)</span><b>Step</b><span>6</span></div>
+  <p>Lists every package inside the image (Alpine Linux packages <i>and</i> the Java libraries inside the jar) and compares them with databases of known vulnerabilities (<b>CVEs</b>).</p>
+  <ul>
+    <li><code>severity: CRITICAL,HIGH</code>: only serious problems.</li>
+    <li><code>ignore-unfixed: true</code>: ignore CVEs that have no fix yet (nothing we can do about them).</li>
+    <li><code>exit-code: 1</code>: <b>stop the pipeline</b> if a fixable serious CVE is found, so the image is not published.</li>
+  </ul>
+  <p>Result for this project: <b>0 vulnerabilities</b> (Alpine 3.24 and the jar). The report is downloadable as the <code>trivy-report</code> artifact.</p>
+  <p><b>If it fails:</b> open the report; it shows the package, the CVE and the fixed version. Update that version (in <code>pom.xml</code> or the base image) and push again. Sometimes simply re-running the pipeline is enough, because the base image gets updated.</p>
+</div>
+
+<div class="tool">
+  <h3>OWASP ZAP <span class="tag extra">Extra tool 2</span></h3>
+  <div class="kv"><b>Type</b><span>DAST: Dynamic Application Security Testing</span><b>Step</b><span>8</span><b>Why chosen</b><span>Simple: one step, no account; it tests the app from the outside like a real attacker</span><b>Files</b><span><code>.zap/rules.tsv</code>, <code>SecurityHeadersFilter.java</code></span></div>
+  <p>OWASP is a non-profit organisation for web security; ZAP is its free scanner. SonarCloud reads the code (SAST); ZAP tests the <b>running</b> app (DAST). It opens every page, follows links (spider), and checks around 60 rules on the responses: missing security headers, cookies without protection, information leaks, error pages, cross-domain problems…</p>
+  <p>The <b>baseline</b> scan is passive: it observes but does not send real attacks, so it is safe and takes about 1–2 minutes. Each rule gives <b>PASS</b>, <b>WARN</b> or <b>FAIL</b>. With <code>fail_action: true</code>, any WARN or FAIL stops the pipeline.</p>
+  <p><code>.zap/rules.tsv</code> ignores 2 rules that are only information (not problems): <b>10049</b> (says whether pages can be cached; we already send <code>no-store</code>) and <b>10109</b> (just says the page uses JavaScript).</p>
+  <p>Result for this project: <b>66 PASS, 0 WARN, 0 FAIL</b>, thanks to the headers of <code>SecurityHeadersFilter.java</code>. Without them, ZAP gives warnings like <i>Content Security Policy header not set</i> or <i>Missing anti-clickjacking header</i>. The full report is downloadable as the <code>zap_scan</code> artifact.</p>
+</div>
+
+<!-- ============================ 6. MONITORING ============================ -->
+<h1>6. Monitoring: Prometheus and Grafana</h1>
+<p class="lead">Security does not stop at deployment: you must also watch the running app (is it up? slow? too many errors?).</p>
+
+<h2>How it works</h2>
+<ol>
+  <li><b>Spring Boot Actuator + Micrometer</b> (in <code>pom.xml</code>) publish the app's metrics in Prometheus format at <code>http://localhost:8080/actuator/prometheus</code>: HTTP requests per URL and status, response times, memory, CPU, threads… Each metric has the label <code>application="inventory"</code> (line <code>management.metrics.tags.application</code> in <code>application.properties</code>).</li>
+  <li><b>Prometheus</b> reads (“scrapes”) this page every 15 seconds and stores the values over time. <code>monitoring/prometheus.yml</code> tells it where: <code>host.docker.internal:8080</code>, which means “port 8080 of the host PC” as seen from inside a container.</li>
+  <li><b>Grafana</b> asks Prometheus for these values and draws graphs (dashboards).</li>
+</ol>
+
+<pre># monitoring/prometheus.yml
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: "inventory"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["host.docker.internal:8080"]</pre>
+
+<p><code>monitoring/docker-compose.yml</code> starts the two containers on a shared network: Prometheus on port <b>9090</b> and Grafana on port <b>3001</b>. The images have fixed versions (<code>prom/prometheus:v2.55.1</code>, <code>grafana/grafana:11.3.0</code>) so they do not change unexpectedly. <code>extra_hosts: host.docker.internal:host-gateway</code> lets it also work on Linux.</p>
+
+<h2>Set up Grafana (once)</h2>
+<ol>
+  <li>Open <code>http://localhost:3001</code>, log in with <b>admin / admin</b>, then choose a new password when asked.</li>
+  <li><b>Connections → Data sources → Add data source → Prometheus</b>. URL: <code>http://prometheus:9090</code>. This is the container name, because Grafana and Prometheus are on the same Docker network. Click <b>Save &amp; test</b>.</li>
+  <li><b>Dashboards → New → Import</b>, enter ID <b>11378</b> (the same dashboard as in the TP), click <b>Load</b>, choose the Prometheus data source, then <b>Import</b>.</li>
+  <li>At the top of the dashboard, choose <b>Application = inventory</b>. Use the app for a minute (add products, click + / −) and the graphs fill in.</li>
+</ol>
+
+<div class="box warn"><b class="t">“No data” in Grafana?</b>
+Check the 3 links one by one: (1) <code>http://localhost:8080/actuator/prometheus</code> shows text, so the app is OK; (2) Prometheus → <b>Status → Targets</b> shows <code>inventory</code> as <b>UP</b>; (3) the Grafana data source URL is <code>http://prometheus:9090</code> and the dashboard variable <i>Application</i> is set to <code>inventory</code>.</div>
+
+<h2>Useful Prometheus queries</h2>
+<table>
+  <tr><th>Query (in Prometheus → Graph)</th><th>Meaning</th></tr>
+  <tr><td><code>up{job="inventory"}</code></td><td>1 = the app is up, 0 = down</td></tr>
+  <tr><td><code>rate(http_server_requests_seconds_count[1m])</code></td><td>HTTP requests per second</td></tr>
+  <tr><td><code>http_server_requests_seconds_count{status="400"}</code></td><td>Requests refused by validation</td></tr>
+  <tr><td><code>jvm_memory_used_bytes{area="heap"}</code></td><td>Java memory used</td></tr>
+</table>
+
+<div class="placeholder">Screenshot: Grafana dashboard with the inventory metrics</div>
+
+<!-- ============================ 7. RUN LOCALLY ============================ -->
+<h1>7. Run the project on your PC</h1>
+<p>Requirement: <b>Docker Desktop</b> (running). Java and Maven are not needed: Docker builds everything. Open PowerShell <b>in the project folder</b>. The quotes are needed because the folder name has a space and parentheses:</p>
+<pre>cd "C:\Users\YOUR_NAME\Desktop\Devsecops-Project(Hazem Nsibi)"</pre>
+
+<h3>1. Build and start the app</h3>
+<pre>docker build -t inventory -f dockerfile .
+docker run -d --name inventory -p 8080:8080 inventory</pre>
+<p>Wait about 15 seconds, then open <b>http://localhost:8080</b>. <code>docker ps</code> shows the container as <i>healthy</i>.</p>
+
+<h3>2. Start Prometheus and Grafana</h3>
+<pre>cd monitoring
+docker compose up -d</pre>
+
+<table>
+  <tr><th>Service</th><th>URL</th></tr>
+  <tr><td>Inventory app</td><td>http://localhost:8080</td></tr>
+  <tr><td>Metrics (raw)</td><td>http://localhost:8080/actuator/prometheus</td></tr>
+  <tr><td>Prometheus</td><td>http://localhost:9090 (Status → Targets)</td></tr>
+  <tr><td>Grafana</td><td>http://localhost:3001 (see chapter 6)</td></tr>
+</table>
+
+<h3>3. Stop everything</h3>
+<pre>docker compose down          (in the monitoring folder)
+docker rm -f inventory</pre>
+
+<div class="box info"><b class="t">Other ways</b>
+With Java 21 and Maven installed, you can run the app without Docker: <code>mvn spring-boot:run</code>.
+You can also run the image published by the pipeline: <code>docker run -d -p 8080:8080 DOCKERHUB_USERNAME/inventory:latest</code>.
+If port 8080 is already used, stop the other program or container first (<code>docker ps</code> to see it).</div>
+
+<!-- ============================ 8. GITHUB ============================ -->
+<h1>8. Put the project on GitHub (step by step)</h1>
+<p class="lead">Do the steps in this order: the secrets must exist <b>before</b> the first push, because the push starts the pipeline.</p>
+
+<div class="step"><div class="n">1</div><div>
+<h3>Create the 3 accounts (free)</h3>
+<ul>
+  <li><b>GitHub</b>: github.com</li>
+  <li><b>SonarCloud</b>: sonarcloud.io → <i>Log in with GitHub</i></li>
+  <li><b>Docker Hub</b>: hub.docker.com</li>
+</ul>
+<p>Install <b>Git</b> (git-scm.com, default options) and <b>Docker Desktop</b>.</p>
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+<h3>Create the GitHub repository</h3>
+<ol>
+  <li>On GitHub, click <b>+ → New repository</b>.</li>
+  <li>Name: <b>Devsecops-Project-Hazem-Nsibi</b>. GitHub does not accept spaces or parentheses in names, so they become dashes.</li>
+  <li>Choose <b>Public</b>. SonarCloud is free for public repos.</li>
+  <li>Create it under your <b>personal account</b>, not an organization. Gitleaks asks for a paid license in organizations.</li>
+  <li>Do <b>not</b> tick “Add a README”: the repo must be empty. Click <b>Create repository</b>.</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+<h3>Create the SonarCloud project</h3>
+<ol>
+  <li>On sonarcloud.io: <b>+ → Analyze new project</b>. The first time, SonarCloud asks to create an <b>organization</b> linked to your GitHub account (free plan) and to install the SonarCloud app on GitHub: accept and select the repository.</li>
+  <li>Select <b>Devsecops-Project-Hazem-Nsibi</b> → <b>Set up</b>. For “new code”, choose <b>Previous version</b>.</li>
+  <li>In the project: <b>Administration → Analysis Method</b> → turn <b>OFF Automatic Analysis</b>. The analysis is done by the pipeline. If both are on, the pipeline step fails.</li>
+  <li>Note the 2 keys in <b>Information</b> (left menu of the project): <b>Organization Key</b> and <b>Project Key</b>.</li>
+  <li>Create the token: avatar (top right) → <b>My Account → Security</b> → name it <code>github-actions</code> → <b>Generate</b>. Copy it now; it is shown only once.</li>
+</ol>
+</div></div>
+
+<div class="step"><div class="n">4</div><div>
+<h3>Create the Docker Hub token</h3>
+<p>hub.docker.com → avatar → <b>Account settings → Personal access tokens → Generate new token</b>. Description <code>github-actions</code>, permissions <b>Read &amp; Write</b>, then <b>Generate</b>. Copy it. The <code>inventory</code> repository on Docker Hub is created automatically by the first push.</p>
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+<h3>Add the 5 secrets in GitHub</h3>
+<p>In the repository: <b>Settings → Secrets and variables → Actions → New repository secret</b>. Create each one (the name must be exactly the same, in capitals):</p>
+<table>
+  <tr><th>Name</th><th>Value</th></tr>
+  <tr><td><code>SONAR_TOKEN</code></td><td>the SonarCloud token (step 3)</td></tr>
+  <tr><td><code>SONAR_ORGANIZATION</code></td><td>the Organization Key (step 3)</td></tr>
+  <tr><td><code>SONAR_PROJECT_KEY</code></td><td>the Project Key (step 3)</td></tr>
+  <tr><td><code>DOCKERHUB_USERNAME</code></td><td>your Docker Hub username</td></tr>
+  <tr><td><code>DOCKERHUB_TOKEN</code></td><td>the Docker Hub token (step 4)</td></tr>
+</table>
+<p><code>GITHUB_TOKEN</code>, used by Gitleaks, is created automatically by GitHub. Do not add it.</p>
+</div></div>
+
+<div class="step"><div class="n">6</div><div>
+<h3>Commit and push</h3>
+<p>In PowerShell, inside the project folder (chapter 7). Tell Git who you are (once per PC):</p>
+<pre>git config --global user.name "Hazem Nsibi"
+git config --global user.email "the-email-of-your-github-account"</pre>
+<p>Then create the local repository, commit and push. Replace <code>YOUR_USERNAME</code> with your GitHub username:</p>
+<pre>git init -b main
+git add .
+git commit -m "Inventory app with DevSecOps CI/CD pipeline"
+git remote add origin https://github.com/YOUR_USERNAME/Devsecops-Project-Hazem-Nsibi.git
+git push -u origin main</pre>
+<ul>
+  <li><code>git init -b main</code>: creates the repository with the branch <b>main</b>. The pipeline only runs on <code>main</code>.</li>
+  <li><code>git add .</code>: selects all files. <code>.gitignore</code> leaves out <code>target/</code> and editor folders.</li>
+  <li><code>git commit</code>: saves a snapshot with a message.</li>
+  <li><code>git remote add origin</code>: links the local folder to the GitHub repository.</li>
+  <li><code>git push</code>: sends the commits to GitHub. The first time, a browser window opens to log in to GitHub: log in and click <b>Authorize</b>.</li>
+</ul>
+<p>Before committing, you can check with <code>git status</code> that no <code>target/</code> folder or private file is listed.</p>
+</div></div>
+
+<div class="step"><div class="n">7</div><div>
+<h3>Later changes</h3>
+<p>Each time you change something:</p>
+<pre>git add .
+git commit -m "Describe the change"
+git push</pre>
+<p>Each push starts the pipeline again.</p>
+</div></div>
+
+<div class="box warn"><b class="t">Error 403 “Permission denied to OTHER_NAME” on push</b>
+Windows remembered another GitHub account. Open <b>Credential Manager</b> (Windows search) → <b>Windows Credentials</b> → remove <code>git:https://github.com</code>, then run <code>git push -u origin main</code> again and log in with the right account.</div>
+
+<!-- ============================ 9. RESULTS ============================ -->
+<h1>9. Check the results</h1>
+
+<h2>On GitHub: the Actions tab</h2>
+<ul>
+  <li>Click <b>Actions</b>, then the run (named after the commit message). After about 5–8 minutes, each step shows a green ✓.</li>
+  <li>Click a step to read its log, e.g. <i>Run Hadolint</i> or <i>Run OWASP ZAP scan</i>, which lists each PASS rule.</li>
+  <li>At the bottom of the run page, <b>Artifacts</b>: <code>trivy-report</code> (Trivy table) and <code>zap_scan</code> (ZAP report in HTML, JSON and Markdown). Download them for your report.</li>
+</ul>
+<div class="placeholder">Screenshot: GitHub Actions run with all steps green</div>
+
+<h2>On SonarCloud</h2>
+<p>sonarcloud.io → your project: Quality Gate status, Bugs, Vulnerabilities, Security Hotspots, Code Smells, Duplications. If there are <b>Security Hotspots</b>, open each one, read the explanation, and mark it <b>Safe</b> (with a short reason) or <b>Fix</b> it. This human review is part of DevSecOps.</p>
+<div class="placeholder">Screenshot: SonarCloud project overview</div>
+
+<h2>On Docker Hub</h2>
+<p>hub.docker.com → <b>Repositories → inventory</b>: the tag <code>latest</code> is the image published by the last successful run.</p>
+
+<!-- ============================ 10. TROUBLESHOOTING ============================ -->
+<h1>10. Troubleshooting</h1>
+<table>
+  <tr><th style="width:28%">Failing step / message</th><th style="width:30%">Cause</th><th>Fix</th></tr>
+  <tr><td>Gitleaks: <i>missing gitleaks license</i></td><td>The repo is in a GitHub organization</td><td>Use a repo under your personal account (or get a free license at gitleaks.io and add a <code>GITLEAKS_LICENSE</code> secret)</td></tr>
+  <tr><td>Gitleaks: <i>leaks found</i></td><td>A secret is in the code or history</td><td>Revoke the secret, remove it, use GitHub secrets</td></tr>
+  <tr><td>Hadolint: <code>DLxxxx</code></td><td>The dockerfile breaks a rule</td><td>Fix the line shown in the log</td></tr>
+  <tr><td>SonarCloud: <i>Not authorized</i> / 401</td><td>Wrong or missing <code>SONAR_TOKEN</code></td><td>Generate a new token and update the secret</td></tr>
+  <tr><td>SonarCloud: <i>Project not found</i></td><td>Wrong organization or project key</td><td>Copy both keys from the project's Information page</td></tr>
+  <tr><td>SonarCloud: <i>Automatic Analysis is enabled</i></td><td>Two analysis methods at once</td><td>Administration → Analysis Method → turn off Automatic Analysis</td></tr>
+  <tr><td>Trivy: exit code 1</td><td>A new CRITICAL/HIGH CVE with a fix</td><td>Read <code>trivy-report.txt</code>, update the package, or re-run (the base image may already be fixed)</td></tr>
+  <tr><td>Test Docker image: <code>curl</code> error</td><td>The app did not start</td><td>Run the image on your PC and read <code>docker logs inventory</code></td></tr>
+  <tr><td>OWASP ZAP: <code>WARN-NEW</code></td><td>ZAP found a problem</td><td>The log names the rule and URL; fix it (often a header), or if it is a false positive add it to <code>.zap/rules.tsv</code> with a reason</td></tr>
+  <tr><td>Login to Docker Hub: <i>unauthorized</i></td><td>Wrong username or token</td><td>Check <code>DOCKERHUB_USERNAME</code> (username, not email) and the token permissions (Read &amp; Write)</td></tr>
+  <tr><td>The pipeline does not start</td><td>The branch is not <code>main</code></td><td>Check with <code>git branch</code>; rename with <code>git branch -M main</code> and push again</td></tr>
+</table>
+<p>After fixing a secret or a setting (no code change), open the failed run and click <b>Re-run all jobs</b>.</p>
+
+<!-- ============================ 11. LOCAL RESULTS ============================ -->
+<h1>11. Local test results</h1>
+<p>Before delivery, every tool of the pipeline was run on the project locally with the same settings:</p>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Maven build (<code>mvn clean package</code>)</td><td>✓ <code>target/inventory.jar</code> created</td></tr>
+  <tr><td>Gitleaks</td><td>✓ no leaks found</td></tr>
+  <tr><td>Hadolint (<code>--failure-threshold warning</code>)</td><td>✓ 0 problems</td></tr>
+  <tr><td>Trivy image scan (CRITICAL, HIGH, ignore-unfixed)</td><td>✓ 0 vulnerabilities (Alpine 3.24 packages and the jar)</td></tr>
+  <tr><td>Container</td><td>✓ <i>healthy</i>, runs as user 10001 (not root)</td></tr>
+  <tr><td>API tests</td><td>✓ add → 201, bad input → 400, update → 200, delete unknown → 404</td></tr>
+  <tr><td>XSS test (product named <code>&lt;img src=x onerror=…&gt;</code>)</td><td>✓ shown as text, not executed</td></tr>
+  <tr><td><code>/actuator/env</code> (sensitive endpoint)</td><td>✓ 404, not exposed</td></tr>
+  <tr><td>OWASP ZAP baseline</td><td>✓ 66 PASS, 0 WARN, 0 FAIL</td></tr>
+  <tr><td>Prometheus scraping</td><td>✓ target <code>inventory</code> UP, metrics labelled <code>application="inventory"</code></td></tr>
+</table>
+
+<!-- ============================ 12. GLOSSARY ============================ -->
+<h1>12. Glossary</h1>
+<table>
+  <tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+  <tr><td>DevSecOps</td><td>Development + Security + Operations: security is automated in every step of delivery.</td></tr>
+  <tr><td>CI / CD</td><td>Continuous Integration (build and test each change) / Continuous Delivery (publish it automatically).</td></tr>
+  <tr><td>Pipeline, job, step</td><td>The automated process / a group of steps on one machine / one action (a command or a ready-made action).</td></tr>
+  <tr><td>Secret</td><td>A password, token or key. It must never be in the code; it goes in GitHub secrets.</td></tr>
+  <tr><td>SAST</td><td>Static testing: analyse the source code without running it (SonarCloud).</td></tr>
+  <tr><td>DAST</td><td>Dynamic testing: test the running application from outside (OWASP ZAP).</td></tr>
+  <tr><td>CVE</td><td>Common Vulnerabilities and Exposures: a public ID for a known vulnerability, e.g. CVE-2024-1234.</td></tr>
+  <tr><td>Linter</td><td>A tool that checks a file against rules and best practices (Hadolint).</td></tr>
+  <tr><td>Image / container</td><td>A package with the app and everything it needs / a running instance of an image.</td></tr>
+  <tr><td>Registry</td><td>An online store for images (Docker Hub).</td></tr>
+  <tr><td>Multi-stage build</td><td>A dockerfile with a build stage and a smaller final stage.</td></tr>
+  <tr><td>Quality Gate</td><td>SonarCloud's pass/fail verdict on the code.</td></tr>
+  <tr><td>Security headers</td><td>HTTP headers that tell the browser to enable protections (CSP, X-Frame-Options…).</td></tr>
+  <tr><td>XSS</td><td>Cross-Site Scripting: injecting a script into a page that other users view.</td></tr>
+  <tr><td>Clickjacking</td><td>Hiding a real page inside an invisible frame to trick the user into clicking.</td></tr>
+  <tr><td>Metric / scrape</td><td>A number measured over time / Prometheus reading the metrics page.</td></tr>
+  <tr><td>Supply-chain attack</td><td>Attacking a project through a tool or library it uses (why actions are pinned to SHAs).</td></tr>
+  <tr><td>Least privilege</td><td>Give only the rights that are needed (<code>contents: read</code>, non-root user).</td></tr>
+</table>
+
+</body>
+</html>

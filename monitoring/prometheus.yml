@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "inventory"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      # Prometheus runs in Docker, the app runs on the host machine (port 8080)
+      - targets: ["host.docker.internal:8080"]

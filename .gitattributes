@@ -1,0 +1,4 @@
+# Always use Linux line endings (the pipeline runs on Linux)
+* text=auto eol=lf
+*.pdf binary
+*.png binary
